@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0c09" />
+<title>IRON VEIL — Tactical Warfare Simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0d09'/%3E%3Cpath d='M8 6h4v20H8zM20 6h4v20h-4zM12 14h8v4h-8z' fill='%23c8f14b'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./styles.css" />
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="scanlines"></div>
+
+  <!-- BOOT -->
+  <section id="screen-boot" class="screen active">
+    <div class="boot-wrap">
+      <div class="boot-mark"><span class="brand-bar"></span><b>IRON</b> VEIL</div>
+      <div class="boot-sub">TACTICAL WARFARE SIMULATOR</div>
+      <div class="boot-progress"><i></i></div>
+      <div class="boot-log" id="boot-log">ESTABLISHING UPLINK…</div>
+      <div class="boot-tip">TIP // KEEP MOVING. STATIC TARGETS DIE FIRST.</div>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen">
+    <header class="topbar">
+      <div class="logo">
+        <span class="logo-sigil">IV</span>
+        <div class="logo-text"><b>IRON VEIL</b><small>TACTICAL WARFARE SIMULATOR</small></div>
+      </div>
+      <div class="topbar-right">
+        <div class="net"><span class="dot"></span> SECURE UPLINK</div>
+        <div class="build">BUILD 1.0.4 // AO READY</div>
+      </div>
+    </header>
+
+    <div class="home-left">
+      <div class="eyebrow"><span></span> CLASSIFIED // TIER 1 OPERATIONS</div>
+      <h1 class="home-title">IRON<br/><em>VEIL</em></h1>
+      <p class="home-sub">A modern warfare simulator. Build your weapon. Kit your operator. Hold the line in three contested theaters.</p>
+      <nav class="menu-list">
+        <button class="menu-btn" data-action="deploy"><span class="mb-index">01</span><span class="mb-label">DEPLOY<small>SELECT AN OPERATIONS AREA</small></span><span class="mb-arrow">→</span></button>
+        <button class="menu-btn" data-action="gunsmith"><span class="mb-index">02</span><span class="mb-label">GUNSMITH<small>BUILD &amp; TUNE YOUR LOADOUT</small></span><span class="mb-arrow">→</span></button>
+        <button class="menu-btn" data-action="operator"><span class="mb-index">03</span><span class="mb-label">OPERATOR<small>27 CUSTOMIZATION ITEMS</small></span><span class="mb-arrow">→</span></button>
+        <button class="menu-btn" data-action="manual"><span class="mb-index">04</span><span class="mb-label">FIELD MANUAL<small>CONTROLS &amp; INTEL</small></span><span class="mb-arrow">→</span></button>
+      </nav>
+    </div>
+
+    <div class="home-right">
+      <div class="dossier">
+        <div class="dossier-head"><span>ACTIVE OPERATOR</span><i></i></div>
+        <div class="dossier-op">
+          <div class="op-badge" id="home-op-badge">V</div>
+          <div>
+            <b id="home-op-name">VIPER-06</b>
+            <small id="home-op-loadout">M4A1 // 3 ATTACHMENTS</small>
+          </div>
+        </div>
+        <div class="dossier-stats">
+          <div><span>RANK</span><b id="home-rank">SERGEANT</b></div>
+          <div><span>XP</span><b id="home-xp">0</b></div>
+          <div><span>KILLS</span><b id="home-kills">0</b></div>
+        </div>
+      </div>
+      <div class="home-tip"><span>AO</span><b id="home-map">AL-MAZRAH</b><small>17:42 LOCAL // DUST HAZE</small></div>
+    </div>
+
+    <footer class="home-footer">
+      <div><span class="live-dot"></span> NETWORK STABLE</div>
+      <div class="foot-note">ALL GAMEPLAY FOOTAGE SIMULATED</div>
+      <div id="home-clock">00:00:00</div>
+    </footer>
+  </section>
+
+  <!-- DEPLOY -->
+  <section id="screen-deploy" class="screen">
+    <header class="subbar">
+      <div class="crumb"><span class="crumb-back" data-action="home">HOME</span><i>/</i> OPERATIONS</div>
+      <div class="subbar-title">SELECT AREA OF OPERATIONS</div>
+      <button class="icon-btn" data-action="home">✕</button>
+    </header>
+    <div class="deploy-grid">
+      <div class="map-list" id="map-list"></div>
+      <aside class="briefing">
+        <div class="brief-tag">MISSION BRIEF</div>
+        <h2 id="brief-name">AL-MAZRAH</h2>
+        <div class="brief-region" id="brief-region">REPUBLIC OF ADAL</div>
+        <p class="brief-desc" id="brief-desc"></p>
+        <div class="brief-meta">
+          <div><span>MODE</span><b>HOSTILE SWEEP</b></div>
+          <div><span>THREAT</span><b id="brief-threat">HIGH</b></div>
+          <div><span>WEATHER</span><b id="brief-weather">DUST HAZE</b></div>
+          <div><span>LOCAL TIME</span><b id="brief-time">17:42</b></div>
+        </div>
+        <div class="brief-loadout">
+          <div class="bl-head"><span>DEPLOYMENT LOADOUT</span><span class="accent" id="brief-weapon">M4A1</span></div>
+          <div class="bl-row"><span>PRIMARY</span><b id="brief-primary">M4A1 // VANGUARD</b></div>
+          <div class="bl-row"><span>ATTACHMENTS</span><b id="brief-att">—</b></div>
+          <div class="bl-row"><span>OPERATOR</span><b id="brief-op">VIPER-06</b></div>
+        </div>
+        <div class="brief-objective"><span>OBJECTIVE</span><p>Survive <b>5 waves</b> of hostile forces and hold the AO. Resupply crates air-drop between waves.</p></div>
+        <button class="primary-btn big" data-action="start-mission"><span>DEPLOY TO AO</span><i>→</i></button>
+        <button class="text-btn" data-action="gunsmith">EDIT LOADOUT IN GUNSMITH</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- GUNSMITH -->
+  <section id="screen-gunsmith" class="screen">
+    <header class="subbar">
+      <div class="crumb"><span class="crumb-back" data-action="home">HOME</span><i>/</i> ARMORY</div>
+      <div class="subbar-title">GUNSMITH <span class="title-count" id="attach-count">41 ATTACHMENTS</span></div>
+      <div class="subbar-actions">
+        <button class="ghost-btn" data-action="reset-loadout">RESET BUILD</button>
+        <button class="icon-btn" data-action="home">✕</button>
+      </div>
+    </header>
+    <div class="smith-grid">
+      <aside class="weapon-rail">
+        <div class="panel-label">PRIMARY WEAPONS</div>
+        <div id="weapon-list"></div>
+        <div class="rail-footer">
+          <div class="panel-label">EQUIPPED BUILD</div>
+          <div id="build-summary"></div>
+        </div>
+      </aside>
+
+      <main class="smith-main">
+        <div class="weapon-head">
+          <div>
+            <div class="weapon-class" id="sm-class">ASSAULT RIFLE</div>
+            <h2 class="weapon-name" id="sm-name">M4A1 <span>VANGUARD</span></h2>
+          </div>
+          <div class="weapon-rating"><span>BUILD RATING</span><b id="sm-rating">72</b><i>/100</i></div>
+        </div>
+        <div class="weapon-stage">
+          <div class="stage-grid"></div>
+          <div class="stage-corners"><i></i><i></i><i></i><i></i></div>
+          <div class="stage-tag top-left">3D ARMORY PREVIEW</div>
+          <div class="stage-tag top-right" id="stage-camo">NO CAMO</div>
+          <div class="stage-tag bottom-left" id="stage-slot">SLOT 02 // PRIMARY</div>
+          <div class="weapon-hint">DRAG TO ROTATE</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat" data-stat="damage"><span>DAMAGE</span><div class="bar"><i></i></div><b>0</b></div>
+          <div class="stat" data-stat="accuracy"><span>ACCURACY</span><div class="bar"><i></i></div><b>0</b></div>
+          <div class="stat" data-stat="range"><span>RANGE</span><div class="bar"><i></i></div><b>0</b></div>
+          <div class="stat" data-stat="fire"><span>FIRE RATE</span><div class="bar"><i></i></div><b>0</b></div>
+          <div class="stat" data-stat="mobility"><span>MOBILITY</span><div class="bar"><i></i></div><b>0</b></div>
+          <div class="stat" data-stat="control"><span>CONTROL</span><div class="bar"><i></i></div><b>0</b></div>
+        </div>
+        <div class="weapon-note" id="weapon-note">Reliable 5.56 platform. Balanced damage and control at mid range.</div>
+      </main>
+
+      <aside class="attach-panel">
+        <div class="panel-label">ATTACHMENT SLOTS</div>
+        <div class="attach-tabs" id="attach-tabs"></div>
+        <div class="attach-list-head" id="attach-list-head"><span id="attach-cat-name">OPTIC</span><span id="attach-list-status">1 / 1 EQUIPPED</span></div>
+        <div class="attach-list" id="attach-list"></div>
+        <div class="attach-detail" id="attach-detail"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- OPERATOR -->
+  <section id="screen-operator" class="screen">
+    <header class="subbar">
+      <div class="crumb"><span class="crumb-back" data-action="home">HOME</span><i>/</i> OPERATOR</div>
+      <div class="subbar-title">OPERATOR CUSTOMIZATION <span class="title-count" id="op-count">27 ITEMS</span></div>
+      <div class="subbar-actions">
+        <button class="ghost-btn" data-action="randomize-op">RANDOMIZE</button>
+        <button class="icon-btn" data-action="home">✕</button>
+      </div>
+    </header>
+    <div class="op-grid">
+      <aside class="op-cats">
+        <div class="panel-label">KIT CATEGORIES</div>
+        <div id="op-cat-list"></div>
+        <div class="op-id">
+          <span>OPERATOR ID</span>
+          <b id="op-callsign">VIPER-06</b>
+          <small>STRIKE GROUP // TIER 1</small>
+          <div class="op-id-barcode"></div>
+        </div>
+      </aside>
+      <main class="op-main">
+        <div class="op-stage">
+          <div class="stage-grid"></div>
+          <div class="stage-corners"><i></i><i></i><i></i><i></i></div>
+          <div class="op-scan"></div>
+          <div class="stage-tag top-left">OPERATOR PREVIEW // LIVE</div>
+          <div class="stage-tag top-right" id="op-stage-tag">DESERT DPM</div>
+          <div class="operator-label">
+            <h2 id="op-display-name">VIPER-06</h2>
+            <div><span>ACTIVE KIT</span><b id="op-kit-count">6 / 6 EQUIPPED</b></div>
+          </div>
+          <div class="weapon-hint">DRAG TO ROTATE</div>
+        </div>
+        <div class="op-preview-stats">
+          <div><span>CLASS</span><b>ASSAULT</b></div>
+          <div><span>UNIT</span><b>STRIKE GROUP</b></div>
+          <div><span>CAMO</span><b id="op-camo-name">DESERT DPM</b></div>
+          <div><span>STATUS</span><b class="accent">COMBAT READY</b></div>
+        </div>
+      </main>
+      <aside class="op-items">
+        <div class="panel-label" id="op-item-head">UNIFORM CAMO <span>5 ITEMS</span></div>
+        <div class="op-grid-items" id="op-items"></div>
+        <div class="op-detail" id="op-detail"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PLAYING HUD -->
+  <section id="screen-playing" class="screen hud-screen">
+    <div class="hud-top-left">
+      <div class="mission-chip">
+        <span class="chip-label">OPERATION</span>
+        <b id="hud-map">AL-MAZRAH</b>
+        <small>HOSTILE SWEEP // <span id="hud-wave">WAVE 1 / 5</span></small>
+      </div>
+      <div class="objective-line"><i></i><span>ELIMINATE HOSTILES</span><b id="hud-hostiles">0</b></div>
+    </div>
+
+    <div class="compass">
+      <div class="compass-strip" id="compass-strip"></div>
+      <div class="compass-needle"></div>
+      <div class="compass-deg" id="compass-deg">000</div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="220" height="220"></canvas>
+        <div class="minimap-ring"></div>
+        <div class="minimap-label">TAC MAP <span>N</span></div>
+      </div>
+      <div class="hud-currency">
+        <div><span>SCORE</span><b id="hud-score">0000</b></div>
+        <div><span>STREAK</span><b id="hud-streak">x1</b></div>
+      </div>
+    </div>
+
+    <div class="killfeed" id="killfeed"></div>
+    <div class="wave-banner" id="wave-banner"><span>WAVE</span><b>1</b><small>HOSTILES INBOUND</small></div>
+    <div class="hitmarker" id="hitmarker"><i></i><i></i><i></i><i></i></div>
+    <div class="dmg-flash" id="dmg-flash"></div>
+    <div class="low-health" id="low-health"></div>
+    <div class="scope-overlay" id="scope-overlay"></div>
+    <div class="score-float" id="score-float"></div>
+
+    <div class="crosshair" id="crosshair">
+      <i class="ch t"></i><i class="ch b"></i><i class="ch l"></i><i class="ch r"></i>
+      <span class="ch-dot"></span>
+      <svg class="scope-reticle" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(0,0,0,.9)" stroke-width="1.2"/>
+        <path d="M50 8v26M50 66v26M8 50h26M66 50h26" stroke="rgba(0,0,0,.9)" stroke-width="1.2"/>
+        <circle cx="50" cy="50" r="1.4" fill="#ff3b30"/>
+      </svg>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="health-block">
+        <div class="health-head"><span>VITALS</span><b id="hud-health-num">100</b></div>
+        <div class="health-bar"><i id="hud-health-bar"></i></div>
+        <div class="health-meta"><span id="hud-op">VIPER-06</span><span>ARMOR <b>II</b></span></div>
+      </div>
+      <div class="gear-row">
+        <div class="gear"><span class="gear-ico">✦</span><b id="hud-grenades">2</b><small>FRAG</small></div>
+        <div class="gear"><span class="gear-ico">▮</span><b>∞</b><small>PLATE</small></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="weapon-hud">
+        <div class="wh-top"><span id="hud-weapon-class">ASSAULT RIFLE</span><b id="hud-firemode">AUTO</b></div>
+        <div class="ammo-line"><b id="hud-ammo">30</b><span>/</span><i id="hud-reserve">180</i></div>
+        <div class="wh-weapon"><span id="hud-weapon-name">M4A1</span><span class="wh-att" id="hud-att-count">3 ATT</span></div>
+        <div class="ammo-pips" id="ammo-pips"></div>
+      </div>
+    </div>
+
+    <div class="reload-hint" id="reload-hint"><span>RELOADING</span><i></i></div>
+    <div class="controls-hint" id="controls-hint">WASD MOVE &nbsp;·&nbsp; SHIFT SPRINT &nbsp;·&nbsp; RMB AIM &nbsp;·&nbsp; G FRAG &nbsp;·&nbsp; R RELOAD</div>
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="joystick-zone" id="joystick-zone"><div class="joystick-base"><div class="joystick-knob" id="joystick-knob"></div></div></div>
+      <button class="touch-btn pause" data-touch="pause">Ⅱ</button>
+      <div class="touch-actions">
+        <button class="touch-btn small" data-touch="reload">⟳</button>
+        <button class="touch-btn small" data-touch="grenade">✦</button>
+        <button class="touch-btn small" data-touch="jump">↑</button>
+        <button class="touch-btn small" data-touch="crouch">↓</button>
+        <button class="touch-btn ads" data-touch="ads">ADS</button>
+        <button class="touch-btn fire" data-touch="fire"><span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAUSE -->
+  <section id="screen-pause" class="screen overlay-screen">
+    <div class="pause-panel">
+      <div class="eyebrow"><span></span> OPERATION SUSPENDED</div>
+      <h2>PAUSED</h2>
+      <div class="pause-meta"><span id="pause-map">AL-MAZRAH</span><i></i><span id="pause-wave">WAVE 1 / 5</span></div>
+      <div class="settings">
+        <label>LOOK SENSITIVITY <input type="range" id="set-sens" min="0.3" max="2.5" step="0.05" value="1" /><b id="set-sens-val">1.00</b></label>
+        <label>FIELD OF VIEW <input type="range" id="set-fov" min="65" max="105" step="1" value="80" /><b id="set-fov-val">80</b></label>
+        <label>MASTER VOLUME <input type="range" id="set-vol" min="0" max="1" step="0.05" value="0.7" /><b id="set-vol-val">70</b></label>
+      </div>
+      <div class="pause-buttons">
+        <button class="primary-btn" data-action="resume"><span>RESUME OPERATION</span><i>→</i></button>
+        <button class="text-btn" data-action="abort">ABORT TO HOME</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section id="screen-over" class="screen overlay-screen">
+    <div class="over-panel">
+      <div class="eyebrow danger"><span></span> <b id="over-kicker">MISSION FAILED</b></div>
+      <h2 id="over-title">KIA</h2>
+      <p id="over-sub">Operative down. The AO is still hot.</p>
+      <div class="debrief">
+        <div><span>WAVES CLEARED</span><b id="over-waves">0</b></div>
+        <div><span>HOSTILES ELIMINATED</span><b id="over-kills">0</b></div>
+        <div><span>HEADSHOTS</span><b id="over-headshots">0</b></div>
+        <div><span>ACCURACY</span><b id="over-acc">0%</b></div>
+        <div><span>TIME IN AO</span><b id="over-time">00:00</b></div>
+        <div><span>SCORE</span><b id="over-score">0</b></div>
+      </div>
+      <div class="xp-earned"><span>XP EARNED</span><b id="over-xp">+0</b><i id="over-best">NEW PERSONAL BEST</i></div>
+      <div class="over-buttons">
+        <button class="primary-btn" data-action="redeploy"><span>REDEPLOY</span><i>→</i></button>
+        <button class="ghost-btn" data-action="home">RETURN TO BASE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANUAL -->
+  <section id="screen-manual" class="screen overlay-screen">
+    <div class="manual-panel">
+      <div class="manual-head"><div><div class="eyebrow"><span></span> FIELD MANUAL</div><h2>OPERATOR CONTROLS</h2></div><button class="icon-btn" data-action="home">✕</button></div>
+      <div class="manual-grid">
+        <div><span>MOVE</span><b>W A S D</b></div><div><span>SPRINT</span><b>SHIFT</b></div>
+        <div><span>AIM DOWN SIGHT</span><b>RIGHT MOUSE</b></div><div><span>FIRE</span><b>LEFT MOUSE</b></div>
+        <div><span>RELOAD</span><b>R</b></div><div><span>FRAG GRENADE</span><b>G</b></div>
+        <div><span>JUMP / CROUCH</span><b>SPACE / CTRL</b></div><div><span>PAUSE</span><b>ESC</b></div>
+      </div>
+      <div class="manual-cols">
+        <div><h3>TACTICAL NOTES</h3><p>Hostiles arrive in five escalating waves. Use cover, listen for the resupply chime, and loot the crate between waves to refill ammunition and frags.</p><p>Headshots deal 2× damage. Control your recoil by tapping fire at range.</p></div>
+        <div><h3>TOUCH CONTROLS</h3><p>On supported devices use the left stick to move, drag the right side to look, and tap the fire / ADS / reload / frag buttons. Aim assist is enabled automatically on touch.</p></div>
+      </div>
+      <button class="primary-btn" data-action="home"><span>RETURN TO BASE</span><i>→</i></button>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
