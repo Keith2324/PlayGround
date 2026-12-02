@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b0a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>IRON VEIL // Tactical Operations</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Iron Veil 3D tactical battlefield"></canvas>
+  <div id="screen-fx" aria-hidden="true">
+    <div class="screen-grain"></div>
+    <div class="screen-scan"></div>
+    <div id="damage-flash"></div>
+    <div id="nv-overlay"><span></span></div>
+    <div id="suppression-overlay"></div>
+  </div>
+
+  <!-- ============================== MAIN MENU ============================== -->
+  <section id="screen-menu" class="screen active menu-screen">
+    <div class="top-rail">
+      <div class="brand-mark"><i></i><span>IRON VEIL</span></div>
+      <div class="rail-meta">
+        <span><b>TACTICAL</b> OPERATIONS</span>
+        <span class="sep"></span>
+        <span>BUILD 1.0.7</span>
+        <span class="status-dot"></span><span>SECURE</span>
+      </div>
+      <div class="rail-actions">
+        <button class="icon-btn" id="menu-settings-btn" aria-label="Settings">
+          <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9.4 4c0-.5-.05-1-.14-1.5l2-1.6-2-3.4-2.4 1a8 8 0 0 0-2.6-1.5L15.9 2h-4l-.36 2.5A8 8 0 0 0 9 6l-2.4-1-2 3.4 2 1.6a8.8 8.8 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a8 8 0 0 0 2.5 1.5L12 21h4l.36-2.5A8 8 0 0 0 19 17l2.4 1 2-3.4-2-1.6c.08-.5.13-1 .13-1.5Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-hero">
+      <div class="menu-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> 5V5 TACTICAL COMBAT SIMULATION</div>
+        <h1>IRON<br><em>VEIL</em></h1>
+        <p class="menu-lede">No respawn miracles. No arcade forgiveness.<br>Read the field. Hold the line. <b>Extract.</b></p>
+        <div class="menu-buttons">
+          <button class="btn btn-primary btn-large" id="btn-deploy">
+            <span class="btn-pulse"></span>
+            <span class="btn-label"><small>SOLO / OFFLINE</small>DEPLOY NOW</span>
+            <span class="btn-arrow">&#9656;</span>
+          </button>
+          <button class="btn btn-secondary btn-large" id="btn-skirmish">
+            <span class="btn-label"><small>LOCAL 5V5</small>SKIRMISH LOBBY</span>
+            <span class="btn-arrow">&#9656;</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-loadout">
+            <span class="btn-label"><small>28+ MODULES</small>LOADOUT</span>
+            <span class="btn-arrow">&#9656;</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-settings">
+            <span class="btn-label"><small>ENGINE & UI</small>SETTINGS</span>
+            <span class="btn-arrow">&#9656;</span>
+          </button>
+        </div>
+        <div class="menu-tags">
+          <span><i class="tag-ico">A</i>ANDROID LANDSCAPE</span>
+          <span><i class="tag-ico">M</i>MULTI-TOUCH</span>
+          <span><i class="tag-ico">60</i>FPS ENGINE SCALING</span>
+        </div>
+      </div>
+
+      <div class="menu-side">
+        <div class="deployment-card glass">
+          <div class="card-kicker"><span class="live-dot"></span>ACTIVE OPERATION</div>
+          <h3>OPERATION<br><span>BLACK DUNE</span></h3>
+          <div class="op-line"><span>SECTOR</span><b>07 // AL-SAHRA</b></div>
+          <div class="op-line"><span>MISSION</span><b>DOMINATION</b></div>
+          <div class="op-line"><span>THREAT</span><b class="threat">ELEVATED</b></div>
+          <div class="operator-row">
+            <div class="operator-badge">R6</div>
+            <div><b>RAVEN-6</b><small>TEAM ALPHA // SQUAD LEAD</small></div>
+            <div class="operator-level">LV 27</div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="glass"><b id="menu-stat-kd">2.41</b><small>K/D RATIO</small></div>
+          <div class="glass"><b id="menu-stat-win">68%</b><small>WIN RATE</small></div>
+          <div class="glass"><b>05</b><small>SQUAD SIZE</small></div>
+        </div>
+        <div class="intel-strip glass">
+          <span class="intel-ico">!</span>
+          <div><b>TACTICAL ADVISORY</b><p>Suppressor reduces sound signature. Compensator controls vertical recoil. Choose one.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-footer">
+      <span>IRON VEIL // ENGINE 1.0</span>
+      <span class="footer-center">&#9670; BUILT FOR TOUCH &#9670;</span>
+      <span>NO KEYBOARD. NO MOUSE. JUST WAR.</span>
+    </div>
+  </section>
+
+  <!-- ============================== LOADOUT ============================== -->
+  <section id="screen-loadout" class="screen loadout-screen">
+    <div class="top-rail compact">
+      <button class="back-btn" id="loadout-back">&#9664; <span>COMMAND</span></button>
+      <div class="screen-title"><small>MISSION CONFIGURATION</small><b>LOADOUT <span>//</span> FIELD SETUP</b></div>
+      <div class="rail-meta"><span class="option-count"><b id="option-count">34</b> FIELD OPTIONS</span></div>
+    </div>
+
+    <div class="loadout-layout">
+      <aside class="operator-panel">
+        <div class="operator-head">
+          <div class="eyebrow"><span class="eyebrow-line"></span> OPERATOR PREVIEW</div>
+          <h2 id="op-name">RAVEN-6</h2>
+          <div class="op-class">ASSAULT / TEAM ALPHA</div>
+        </div>
+        <div class="operator-canvas-hint"><span></span>DRAG TO INSPECT</div>
+        <div class="operator-stats glass">
+          <div class="stat-row"><span>MOBILITY</span><div class="bar"><i id="stat-mobility"></i></div><b id="stat-mobility-num">72</b></div>
+          <div class="stat-row"><span>CONTROL</span><div class="bar"><i id="stat-control"></i></div><b id="stat-control-num">78</b></div>
+          <div class="stat-row"><span>RANGE</span><div class="bar"><i id="stat-range"></i></div><b id="stat-range-num">64</b></div>
+          <div class="stat-row"><span>POWER</span><div class="bar"><i id="stat-power"></i></div><b id="stat-power-num">81</b></div>
+        </div>
+        <div class="loadout-summary glass" id="loadout-summary"></div>
+      </aside>
+
+      <div class="loadout-main">
+        <div class="loadout-tabs" role="tablist">
+          <button class="loadout-tab active" data-tab="primary">PRIMARY <small>06</small></button>
+          <button class="loadout-tab" data-tab="secondary">SIDEARM <small>03</small></button>
+          <button class="loadout-tab" data-tab="attachments">ATTACHMENTS <small>15</small></button>
+          <button class="loadout-tab" data-tab="gear">GEAR <small>06</small></button>
+          <button class="loadout-tab" data-tab="map">MAP + LIGHT <small>08</small></button>
+          <button class="loadout-tab" data-tab="match">MATCH <small>05</small></button>
+        </div>
+
+        <div class="loadout-scroll" id="loadout-scroll">
+          <div class="loadout-pane active" data-pane="primary">
+            <div class="pane-head"><div><h3>PRIMARY WEAPON</h3><p>One platform. Every tradeoff matters.</p></div><span class="pane-tag">BALLISTICS</span></div>
+            <div class="card-rail" data-rail="primary"></div>
+          </div>
+          <div class="loadout-pane" data-pane="secondary">
+            <div class="pane-head"><div><h3>SECONDARY WEAPON</h3><p>Your last line of defense.</p></div><span class="pane-tag">BACKUP</span></div>
+            <div class="card-rail" data-rail="secondary"></div>
+          </div>
+          <div class="loadout-pane" data-pane="attachments">
+            <div class="pane-head"><div><h3>WEAPON CONFIGURATION</h3><p>Muzzle. Optic. Grip. Magazine. Camo.</p></div><span class="pane-tag">15 MODULES</span></div>
+            <div class="attach-group"><label>MUZZLE</label><div class="card-rail compact-rail" data-rail="muzzle"></div></div>
+            <div class="attach-group"><label>OPTIC / SIGHT</label><div class="card-rail compact-rail" data-rail="optic"></div></div>
+            <div class="attach-group"><label>UNDERBARREL / MAGAZINE</label><div class="card-rail compact-rail" data-rail="mag"></div></div>
+            <div class="attach-group"><label>WEAPON CAMO</label><div class="card-rail compact-rail" data-rail="camo"></div></div>
+          </div>
+          <div class="loadout-pane" data-pane="gear">
+            <div class="pane-head"><div><h3>TACTICAL GEAR</h3><p>Protection, speed, signature.</p></div><span class="pane-tag">OPERATOR</span></div>
+            <div class="card-rail" data-rail="gear"></div>
+          </div>
+          <div class="loadout-pane" data-pane="map">
+            <div class="pane-head"><div><h3>OPERATION AREA</h3><p>Four environments. Four lighting conditions.</p></div><span class="pane-tag">ENVIRONMENT</span></div>
+            <div class="card-rail" data-rail="map"></div>
+            <div class="subsection-label">LIGHTING + WEATHER</div>
+            <div class="light-rail" data-rail="lighting"></div>
+          </div>
+          <div class="loadout-pane" data-pane="match">
+            <div class="pane-head"><div><h3>MATCH PARAMETERS</h3><p>Local skirmish with full AI backfill.</p></div><span class="pane-tag">5V5</span></div>
+            <div class="match-config">
+              <div class="config-block">
+                <label>GAME MODE</label>
+                <div class="segmented" data-config="mode">
+                  <button data-value="tdm">TEAM DEATHMATCH</button>
+                  <button data-value="domination">DOMINATION</button>
+                </div>
+              </div>
+              <div class="config-block">
+                <label>FRIENDLY FIRE</label>
+                <div class="segmented" data-config="friendlyFire">
+                  <button data-value="off">OFF</button>
+                  <button data-value="on">ON</button>
+                </div>
+              </div>
+              <div class="config-block">
+                <label>SCORE LIMIT <b id="score-limit-val">50</b></label>
+                <input class="range" type="range" id="score-limit" min="20" max="100" step="5" value="50">
+              </div>
+              <div class="config-block">
+                <label>ROUND TIMER <b id="round-time-val">6:00</b></label>
+                <input class="range" type="range" id="round-time" min="180" max="900" step="30" value="360">
+              </div>
+              <div class="config-block">
+                <label>TEAM SIZE <b>5 V 5</b></label>
+                <div class="config-readout"><span>4 AI SQUADMATES + YOU</span><span>5 AI ENEMIES</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="deploy-bar glass">
+          <div class="deploy-map"><small>DEPLOYMENT AREA</small><b id="deploy-map-name">URBAN COMPOUND</b><span id="deploy-weather">DAY / CLEAR</span></div>
+          <div class="deploy-mode"><small>MODE</small><b id="deploy-mode-name">DOMINATION</b></div>
+          <div class="deploy-load"><small>PRIMARY</small><b id="deploy-primary">M4A1 CARBINE</b></div>
+          <button class="btn btn-primary deploy-btn" id="btn-start-match"><span class="btn-label">DEPLOY TO FIELD</span><span class="btn-arrow">&#9656;</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== HUD ============================== -->
+  <section id="hud" class="hud-layer" aria-label="Tactical HUD">
+    <div id="look-surface"></div>
+
+    <header class="hud-top">
+      <div class="hud-objectives" id="hud-objectives">
+        <div class="objective-chip" data-obj="A"><b>A</b><span></span></div>
+        <div class="objective-chip" data-obj="B"><b>B</b><span></span></div>
+        <div class="objective-chip" data-obj="C"><b>C</b><span></span></div>
+      </div>
+      <div class="compass-wrap">
+        <div class="compass-needle"></div>
+        <div class="compass-strip" id="compass-strip"></div>
+        <div class="bearing" id="bearing-readout">000</div>
+      </div>
+      <div class="match-score">
+        <div class="team-score alpha"><small>ALPHA</small><b id="score-alpha">0</b><i id="alive-alpha">5</i></div>
+        <div class="match-clock"><small id="match-mode-label">DOMINATION</small><b id="match-timer">06:00</b></div>
+        <div class="team-score bravo"><i id="alive-bravo">5</i><b id="score-bravo">0</b><small>BRAVO</small></div>
+      </div>
+      <div class="hud-top-actions">
+        <button class="hud-icon-btn" id="view-toggle" aria-label="Toggle camera">3P</button>
+        <button class="hud-icon-btn" id="pause-btn" aria-label="Pause menu">
+          <svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="hud-left">
+      <div class="minimap-shell glass">
+        <canvas id="minimap" width="168" height="168"></canvas>
+        <div class="minimap-ring"></div>
+        <div class="minimap-n">N</div>
+        <div class="minimap-label">TACTICAL MAP</div>
+      </div>
+      <div class="squad-list" id="squad-list"></div>
+    </div>
+
+    <div class="respawn-wave" id="respawn-wave"><span>RESPAWN WAVE</span><b>0:06</b></div>
+
+    <div class="hud-crosshair" id="crosshair">
+      <i class="ch-t"></i><i class="ch-r"></i><i class="ch-b"></i><i class="ch-l"></i><i class="ch-dot"></i>
+      <div class="hitmarker" id="hitmarker"><i></i><i></i><i></i><i></i></div>
+      <div class="hit-indicators" id="hit-indicators"></div>
+    </div>
+
+    <div class="world-markers" id="world-markers"></div>
+    <div class="damage-numbers" id="damage-numbers"></div>
+    <div class="killfeed" id="killfeed"></div>
+    <div class="objective-banner" id="objective-banner"><small>OBJECTIVE</small><b id="objective-banner-text">CAPTURING B</b></div>
+
+    <div class="hud-bottom-left">
+      <div class="stance-readout" id="stance-readout"><b>STANDING</b><span id="stamina-bar"><i></i></span></div>
+      <div class="health-readout">
+        <div class="health-top"><span>OPERATOR VITALS</span><b id="health-num">100</b></div>
+        <div class="health-bar"><i id="health-bar-fill"></i></div>
+      </div>
+      <div class="status-tags" id="status-tags"></div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="weapon-readout glass">
+        <div class="weapon-top"><small id="weapon-class">ASSAULT RIFLE</small><b id="weapon-name">M4A1</b></div>
+        <div class="ammo-line"><b id="ammo-mag">30</b><span>/</span><em id="ammo-reserve">150</em></div>
+        <div class="weapon-bottom"><span id="firemode-label">AUTO</span><span id="attachment-status">SUPPRESSED</span></div>
+        <div class="reload-bar" id="reload-bar"><i></i></div>
+      </div>
+    </div>
+
+    <div class="hud-perf" id="hud-perf"><span id="fps-counter">60 FPS</span><span id="ping-counter">24 MS</span></div>
+
+    <div id="joystick-zone" class="joystick-zone">
+      <div class="joystick-base" id="joystick-base">
+        <div class="joystick-ring"></div>
+        <div class="joystick-knob" id="joystick-knob"><i></i></div>
+        <span class="js-label">MOVE</span>
+      </div>
+    </div>
+
+    <div id="action-cluster" class="action-cluster">
+      <button class="act-btn lean-btn" data-act="leanL" aria-label="Lean left"><span>LEAN</span><b>&#9664;</b></button>
+      <button class="act-btn lean-btn" data-act="leanR" aria-label="Lean right"><span>LEAN</span><b>&#9654;</b></button>
+      <button class="act-btn small-btn" data-act="crouch" aria-label="Crouch or prone"><span>CROUCH</span><b id="crouch-label">C</b></button>
+      <button class="act-btn small-btn" data-act="reload" aria-label="Reload"><span>RELOAD</span><b>R</b></button>
+      <button class="act-btn small-btn" data-act="grenade" aria-label="Throw grenade"><span>FRAG</span><b>G</b></button>
+      <button class="act-btn small-btn" data-act="firemode" aria-label="Change fire mode"><span>MODE</span><b id="firemode-btn-label">AUTO</b></button>
+      <button class="act-btn ads-btn" data-act="ads" aria-label="Aim down sights"><span>AIM</span><b>&#8982;</b></button>
+      <button class="act-btn fire-btn" data-act="fire" aria-label="Fire weapon"><span>FIRE</span><i></i></button>
+      <button class="act-btn jump-btn" data-act="jump" aria-label="Jump"><b>&#8679;</b></button>
+      <button class="act-btn secondary-btn" data-act="secondary" aria-label="Secondary weapon"><span>SWAP</span><b>2</b></button>
+    </div>
+
+    <div id="scope-overlay" class="scope-overlay">
+      <div class="scope-mask"></div>
+      <div class="scope-reticle"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="scope-data"><span id="scope-zoom">4.0X</span><span>ACOG // BDC</span></div>
+    </div>
+
+    <div id="match-toast" class="match-toast"></div>
+  </section>
+
+  <!-- ============================== PAUSE ============================== -->
+  <section id="screen-pause" class="screen modal-screen pause-screen">
+    <div class="pause-panel glass">
+      <div class="eyebrow"><span class="eyebrow-line"></span> TACTICAL PAUSE</div>
+      <h2>OPERATION<br><span>HALTED</span></h2>
+      <div class="pause-match" id="pause-match-info"></div>
+      <div class="pause-buttons">
+        <button class="btn btn-primary" id="pause-resume"><span class="btn-label">RESUME OPERATION</span><span class="btn-arrow">&#9656;</span></button>
+        <button class="btn btn-secondary" id="pause-settings"><span class="btn-label">SETTINGS</span><span class="btn-arrow">&#9656;</span></button>
+        <button class="btn btn-ghost" id="pause-restart"><span class="btn-label">RESTART MATCH</span><span class="btn-arrow">&#9656;</span></button>
+        <button class="btn btn-danger" id="pause-quit"><span class="btn-label">ABORT TO COMMAND</span><span class="btn-arrow">&#9656;</span></button>
+      </div>
+      <div class="pause-tip"><b>TIP</b> Hold FIRE and slide your thumb to track targets while firing.</div>
+    </div>
+  </section>
+
+  <!-- ============================== SCOREBOARD ============================== -->
+  <section id="screen-scoreboard" class="screen scoreboard-screen">
+    <div class="score-wrap">
+      <div class="score-header">
+        <div class="eyebrow"><span class="eyebrow-line"></span> AFTER ACTION REPORT</div>
+        <h1 id="score-result">VICTORY</h1>
+        <p id="score-subtitle">TEAM ALPHA // OPERATION COMPLETE</p>
+      </div>
+      <div class="score-summary glass">
+        <div class="summary-main"><b id="score-alpha-final">50</b><span>ALPHA</span></div>
+        <div class="summary-mid">
+          <small id="score-mode-final">DOMINATION // URBAN COMPOUND</small>
+          <b id="score-timer-final">06:00</b>
+          <span id="score-mvp">MVP // RAVEN-6</span>
+        </div>
+        <div class="summary-main bravo"><b id="score-bravo-final">37</b><span>BRAVO</span></div>
+      </div>
+      <div class="score-table glass">
+        <div class="score-table-head"><span>OPERATOR</span><span>K</span><span>D</span><span>OBJ</span><span>SCORE</span></div>
+        <div id="score-rows"></div>
+      </div>
+      <div class="score-actions">
+        <button class="btn btn-primary btn-large" id="btn-replay"><span class="btn-label">REDEPLOY</span><span class="btn-arrow">&#9656;</span></button>
+        <button class="btn btn-secondary" id="btn-score-loadout"><span class="btn-label">LOADOUT</span><span class="btn-arrow">&#9656;</span></button>
+        <button class="btn btn-ghost" id="btn-score-menu"><span class="btn-label">COMMAND</span><span class="btn-arrow">&#9656;</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SETTINGS ============================== -->
+  <section id="screen-settings" class="screen settings-screen" aria-label="Settings">
+    <div class="settings-panel glass">
+      <header class="settings-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> SYSTEM CONFIGURATION</div>
+          <h2>SETTINGS</h2>
+        </div>
+        <button class="close-btn" id="settings-close" aria-label="Close settings">&#10005;</button>
+      </header>
+      <div class="settings-tabs" role="tablist">
+        <button class="settings-tab active" data-stab="gameplay">01 // CONTROLS + GAMEPLAY</button>
+        <button class="settings-tab" data-stab="audio">02 // AUDIO + INTERFACE</button>
+        <button class="settings-tab" data-stab="graphics">03 // GRAPHICS + PERFORMANCE</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-pane active" data-spane="gameplay">
+          <div class="settings-grid">
+            <div class="setting-block range-block">
+              <label>HIP-FIRE SENSITIVITY <b data-value-for="hipSens">1.00x</b></label>
+              <input class="range" type="range" data-setting="hipSens" min="0.30" max="2.50" step="0.05" value="1">
+              <p>Camera movement while firing from the hip.</p>
+            </div>
+            <div class="setting-block range-block">
+              <label>ADS / SCOPE SENSITIVITY <b data-value-for="adsSens">0.72x</b></label>
+              <input class="range" type="range" data-setting="adsSens" min="0.20" max="2.00" step="0.05" value="0.72">
+              <p>Fine aim speed while aiming down sights.</p>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>AIM ACCELERATION <span>Ramp look speed over drag distance</span></label>
+              <button class="toggle" data-toggle="aimAccel" aria-label="Aim acceleration"><i></i></button>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>INVERT Y-AXIS <span>Flip vertical camera movement</span></label>
+              <button class="toggle" data-toggle="invertY" aria-label="Invert Y axis"><i></i></button>
+            </div>
+            <div class="setting-block">
+              <label>AIM ASSIST STRENGTH</label>
+              <div class="segmented" data-setting="aimAssist">
+                <button data-value="off">OFF</button><button data-value="low">LOW</button><button data-value="standard">STANDARD</button>
+              </div>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>AUTO-SPRINT <span>Sprint when moving forward at full stick</span></label>
+              <button class="toggle" data-toggle="autoSprint" aria-label="Auto sprint"><i></i></button>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>AUTO-FIRE ON CROSSHAIR <span>Fire when a hostile fills the reticle</span></label>
+              <button class="toggle" data-toggle="autoFire" aria-label="Auto fire"><i></i></button>
+            </div>
+            <div class="setting-block">
+              <label>CROUCH / ADS MODE</label>
+              <div class="segmented" data-setting="stanceMode">
+                <button data-value="tap">TAP TOGGLE</button><button data-value="hold">HOLD</button>
+              </div>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>GYROSCOPE AIM <span>Optional device motion fine aim</span></label>
+              <button class="toggle" data-toggle="gyro" aria-label="Gyroscope aim"><i></i></button>
+            </div>
+            <div class="setting-block range-block">
+              <label>HUD BUTTON OPACITY <b data-value-for="hudOpacity">0.82</b></label>
+              <input class="range" type="range" data-setting="hudOpacity" min="0.30" max="1" step="0.02" value="0.82">
+              <p>Keep controls visible without blocking the battlefield.</p>
+            </div>
+            <div class="setting-block range-block">
+              <label>HUD SCALE <b data-value-for="hudScale">1.00x</b></label>
+              <input class="range" type="range" data-setting="hudScale" min="0.75" max="1.25" step="0.05" value="1">
+              <p>Scale the touch control envelope.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-pane" data-spane="audio">
+          <div class="settings-grid">
+            <div class="setting-block range-block">
+              <label>MASTER VOLUME <b data-value-for="masterVol">0.80</b></label>
+              <input class="range" type="range" data-setting="masterVol" min="0" max="1" step="0.01" value="0.8">
+            </div>
+            <div class="setting-block range-block">
+              <label>SFX / GUNFIRE <b data-value-for="sfxVol">0.85</b></label>
+              <input class="range" type="range" data-setting="sfxVol" min="0" max="1" step="0.01" value="0.85">
+            </div>
+            <div class="setting-block range-block">
+              <label>FOOTSTEPS <b data-value-for="footVol">0.55</b></label>
+              <input class="range" type="range" data-setting="footVol" min="0" max="1" step="0.01" value="0.55">
+            </div>
+            <div class="setting-block toggle-block">
+              <label>HITMARKER SOUND <span>Audio confirmation on hit</span></label>
+              <button class="toggle" data-toggle="hitSound" aria-label="Hitmarker sound"><i></i></button>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>VISUAL HIT FLASH <span>Screen-edge confirmation</span></label>
+              <button class="toggle" data-toggle="hitFlash" aria-label="Hit flash"><i></i></button>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>DAMAGE NUMBERS <span>Floating ballistic damage</span></label>
+              <button class="toggle" data-toggle="damageNumbers" aria-label="Damage numbers"><i></i></button>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>DYNAMIC CROSSHAIR <span>Expand with recoil and movement</span></label>
+              <button class="toggle" data-toggle="dynamicCrosshair" aria-label="Dynamic crosshair"><i></i></button>
+            </div>
+            <div class="setting-block color-block">
+              <label>CROSSHAIR COLOR <b data-value-for="crosshairColor">ACID</b></label>
+              <div class="color-swatches" data-setting="crosshairColor">
+                <button data-value="#c9ff3f" style="--sw:#c9ff3f" aria-label="Acid"></button>
+                <button data-value="#ffffff" style="--sw:#ffffff" aria-label="White"></button>
+                <button data-value="#ffb23e" style="--sw:#ffb23e" aria-label="Amber"></button>
+                <button data-value="#ff5c5c" style="--sw:#ff5c5c" aria-label="Red"></button>
+              </div>
+            </div>
+            <div class="setting-block range-block">
+              <label>CROSSHAIR SIZE <b data-value-for="crosshairSize">1.00x</b></label>
+              <input class="range" type="range" data-setting="crosshairSize" min="0.6" max="1.8" step="0.05" value="1">
+            </div>
+            <div class="setting-block range-block">
+              <label>FIELD OF VIEW <b data-value-for="fov">82&deg;</b></label>
+              <input class="range" type="range" data-setting="fov" min="65" max="105" step="1" value="82">
+            </div>
+            <div class="setting-block toggle-block">
+              <label>FPS + PING COUNTER <span>Live performance overlay</span></label>
+              <button class="toggle" data-toggle="perfOverlay" aria-label="Performance overlay"><i></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-pane" data-spane="graphics">
+          <div class="preset-row">
+            <button class="preset-btn" data-preset="potato"><b>POTATO</b><span>MAX FPS</span><i>0.50x</i></button>
+            <button class="preset-btn" data-preset="low"><b>LOW</b><span>BATTERY</span><i>0.68x</i></button>
+            <button class="preset-btn active" data-preset="medium"><b>MEDIUM</b><span>BALANCED</span><i>0.82x</i></button>
+            <button class="preset-btn" data-preset="high"><b>HIGH</b><span>IMMERSIVE</span><i>1.00x</i></button>
+            <button class="preset-btn" data-preset="ultra"><b>ULTRA</b><span>FLAGSHIP</span><i>1.25x</i></button>
+          </div>
+          <div class="settings-grid graphics-grid">
+            <div class="setting-block range-block">
+              <label>RESOLUTION / RENDER SCALE <b data-value-for="renderScale">0.82x</b></label>
+              <input class="range" type="range" data-setting="renderScale" min="0.5" max="1.5" step="0.05" value="0.82">
+              <p>Lower render scale for weak GPUs. Raise for crisp supersampling.</p>
+            </div>
+            <div class="setting-block">
+              <label>FPS CAP</label>
+              <div class="segmented" data-setting="fpsCap">
+                <button data-value="30">30</button><button data-value="45">45</button><button data-value="60">60</button><button data-value="120">UNCAPPED</button>
+              </div>
+            </div>
+            <div class="setting-block">
+              <label>SHADOWS</label>
+              <div class="segmented" data-setting="shadows">
+                <button data-value="off">OFF</button><button data-value="low">HARD LOW</button><button data-value="medium">SOFT MED</button><button data-value="high">HIGH RES</button>
+              </div>
+            </div>
+            <div class="setting-block">
+              <label>ANTI-ALIASING</label>
+              <div class="segmented" data-setting="aa">
+                <button data-value="off">OFF</button><button data-value="fxaa">FXAA</button>
+              </div>
+            </div>
+            <div class="setting-block">
+              <label>POST-PROCESSING</label>
+              <div class="segmented" data-setting="post">
+                <button data-value="off">OFF</button><button data-value="grade">COLOR GRADE</button><button data-value="full">BLOOM + GRADE</button>
+              </div>
+            </div>
+            <div class="setting-block range-block">
+              <label>DRAW DISTANCE <b data-value-for="drawDistance">85m</b></label>
+              <input class="range" type="range" data-setting="drawDistance" min="40" max="160" step="5" value="85">
+            </div>
+            <div class="setting-block range-block">
+              <label>FOLIAGE / DETAIL DENSITY <b data-value-for="detail">0.82</b></label>
+              <input class="range" type="range" data-setting="detail" min="0.35" max="1.3" step="0.05" value="0.82">
+              <p>Props, foliage, cover density and muzzle/smoke particles.</p>
+            </div>
+            <div class="setting-block toggle-block">
+              <label>AUTO-FPS OPTIMIZER <span>Drop render scale and shadows below 25 FPS</span></label>
+              <button class="toggle" data-toggle="autoOptimize" aria-label="Auto FPS optimizer"><i></i></button>
+            </div>
+          </div>
+          <div class="perf-readout glass">
+            <div><small>ENGINE</small><b>IRON VEIL / WEBGL2</b></div>
+            <div><small>RENDERER</small><b id="settings-renderer">DETECTING...</b></div>
+            <div><small>LIVE FPS</small><b id="settings-fps">--</b></div>
+            <div><small>AUTO STATE</small><b id="settings-auto-state">STANDBY</b></div>
+          </div>
+        </div>
+      </div>
+      <footer class="settings-footer">
+        <span>SETTINGS SAVE AUTOMATICALLY TO LOCAL STORAGE</span>
+        <button class="btn btn-ghost small" id="settings-reset"><span class="btn-label">RESET DEFAULTS</span></button>
+      </footer>
+    </div>
+  </section>
+
+  <div id="rotate-overlay">
+    <div class="rotate-card">
+      <div class="rotate-phone"><i></i></div>
+      <h2>ROTATE DEVICE</h2>
+      <p>Iron Veil is built for Android landscape.<br>Turn your device to enter the field.</p>
+      <span>LANDSCAPE // TOUCH // 5V5</span>
+    </div>
+  </div>
+
+  <div id="boot-error" class="boot-error" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
